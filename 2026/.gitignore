@@ -1,0 +1,4 @@
+.env
+# AoC asks that inputs and puzzle text not be committed
+days/*/input.txt
+days/*/puzzle.md

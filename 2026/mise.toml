@@ -1,0 +1,29 @@
+[tools]
+"github:roc-lang/roc" = "0.1.0"
+
+[env]
+_.file = { path = ".env", tools = false }
+
+[tasks.new]
+description = "Scaffold a day: download input + puzzle, extract example and expected answer"
+run = "roc tools/aoc.roc new"
+
+[tasks.fetch]
+description = "Re-download puzzle text (picks up part 2 example + answer after solving part 1)"
+run = "roc tools/aoc.roc fetch"
+
+[tasks.solve]
+description = "Run a day's solution on input.txt (extra args go to roc, e.g. --opt=speed)"
+run = "roc tools/aoc.roc solve"
+
+[tasks.test]
+description = "Run the expect tests in a day's Solution.roc"
+run = "roc tools/aoc.roc test"
+
+[tasks.submit]
+description = "Submit an answer: mise run submit [day] <part> [answer]"
+run = "roc tools/aoc.roc submit"
+
+[tasks.test-tools]
+description = "Run the helper's own tests"
+run = "roc test tools/Html.roc && roc test tools/AocDate.roc && roc test tools/aoc.roc"
