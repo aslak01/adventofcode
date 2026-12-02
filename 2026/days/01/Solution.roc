@@ -10,42 +10,32 @@ import "example2.txt" as example2 : Str
 
 Solution := [].{
 	part1 : Str -> Str
-	part1 = |input| {
-		lines = input.trim().split_on("\n").map(|l| I64.from_str(l).ok_or(0)).sort()
-		top3 = {
-			runs = lines.fold(
-				[],
-				|acc, x|
-					match acc.last() {
-						Ok((prev, n)) if prev == x => acc.drop_last(1).append((x, n + 1))
-						_ => acc.append((x, 1))
-					},
-			)
-			runs.sort_by_reversed(|(_, c)| c).take_first(3)
-		}
-		factor = top3.map(|(v, _)| v).fold(1, |acc, x| acc * x)
-
-		I64.to_str(factor)
-	}
+	part1 = |input| solve(input, |freqs| freqs.take_first(3))
 
 	part2 : Str -> Str
-	part2 = |input| {
-		lines = input.trim().split_on("\n").map(|l| I64.from_str(l).ok_or(0)).sort()
-		bot3 = {
-			runs = lines.fold(
-				[],
-				|acc, x|
-					match acc.last() {
-						Ok((prev, n)) if prev == x => acc.drop_last(1).append((x, n + 1))
-						_ => acc.append((x, 1))
-					},
-			)
-			runs.sort_by_reversed(|(_, c)| c).take_last(3)
-		}
-		factor = bot3.map(|(v, _)| v).fold(1, |acc, x| acc * x)
+	part2 = |input| solve(input, |freqs| freqs.take_last(3))
 
-		I64.to_str(factor)
+	solve : Str, (List((I64, U64)) -> List((I64, U64))) -> Str
+	solve = |input, pick| {
+		picked = pick(frequencies(parse(input)))
+		I64.to_str(picked.fold(1, |acc, (v, _)| acc * v))
 	}
+
+	parse : Str -> List(I64)
+	parse = |input| input.trim().split_on("\n").map(|l| I64.from_str(l).ok_or(0))
+
+	frequencies : List(I64) -> List((I64, U64))
+	frequencies = |nums| {
+		counts = nums.fold(Dict.empty(), |d, x| d.update(x, increment))
+		counts.to_list().sort_by_reversed(|(_, c)| c)
+	}
+
+	increment : Try(U64, [Missing]) -> Try(U64, [Missing])
+	increment = |found| match found {
+		Ok(n) => Ok(n + 1)
+		Err(Missing) => Ok(1)
+	}
+
 }
 
 expect Solution.part1(example) == "186276"
